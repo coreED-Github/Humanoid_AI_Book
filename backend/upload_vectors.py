@@ -1,9 +1,17 @@
 from qdrant_client import QdrantClient
 from qdrant_client.models import PointStruct
 import json
+import os
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
 
 # Qdrant setup
-client = QdrantClient(url="https://c3c8ae0a-7028-44c6-a0d7-1813a2bd4c99.us-east4-0.gcp.cloud.qdrant.io", api_key="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2Nlc3MiOiJtIn0.iD1enDMM-ba8fUyetHh_6Fwpii4JwUpYnpc4GWNyFiA")
+client = QdrantClient(
+    url=os.getenv("QDRANT_URL"),
+    api_key=os.getenv("QDRANT_API_KEY")
+)
 
 # Load book content
 with open("book_content.json", "r") as f:
@@ -17,9 +25,5 @@ for i, chapter in enumerate(chapters):
             PointStruct(id=i, vector=chapter['embedding'], payload={"text": chapter['text']})
         ]
     )
-# client.upsert(
-#     collection_name="book_vectors",
-#     points=[
-#         PointStruct(id=i, vector=chapter['embedding'], payload={"text": chapter['text']})
-#     ]
-# )
+
+print("All book chapters uploaded successfully!")
